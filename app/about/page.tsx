@@ -42,7 +42,7 @@ export default function AboutPage() {
         />
       </PageHero>
 
-      <div className="relative bg-[linear-gradient(to_bottom,var(--color-dusk)_140px,var(--color-mist)_140px)] px-6">
+      <div className="relative px-6">
         <div className="mx-auto -mt-[140px] h-[300px] w-[300px] rounded-full bg-mist p-2.5 shadow-[0_0_0_2px_rgb(231_227_166/0.7),0_0_60px_rgb(231_227_166/0.35),0_30px_70px_rgb(46_40_64/0.35)]">
           <Image
             src="/icon-ren.jpg"

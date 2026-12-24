@@ -79,7 +79,7 @@ export default async function PublishedWorkPage({ params }: PageProps) {
 
       {/* VISUAL */}
       {publishedWork.coverUrl ? (
-        <div className="relative bg-[linear-gradient(to_bottom,var(--color-dusk)_140px,var(--color-mist)_140px)] px-6">
+        <div className="relative px-6">
           <div className="mx-auto -mt-[140px] max-w-[880px] rounded-[28px] bg-dusk p-3 shadow-[0_0_0_1px_rgb(231_227_166/0.5),0_0_60px_rgb(231_227_166/0.25),0_30px_70px_rgb(46_40_64/0.45)]">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img

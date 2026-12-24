@@ -48,7 +48,7 @@ export default async function NewsletterArchivePostPage({ params }: PageProps) {
         </HeroText>
       </PageHero>
 
-      <article className="relative bg-[linear-gradient(to_bottom,var(--color-dusk)_120px,var(--color-mist)_120px)] px-6 pb-32">
+      <article className="relative px-6 pb-32">
         <div className="mx-auto -mt-[120px] max-w-3xl">
           {post.coverUrl ? (
             <div className="mb-10 rounded-[28px] bg-dusk p-3 shadow-[0_0_0_1px_rgb(231_227_166/0.5),0_0_60px_rgb(231_227_166/0.25),0_30px_70px_rgb(46_40_64/0.45)]">

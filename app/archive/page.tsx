@@ -30,7 +30,7 @@ export default async function NewsletterArchivePage() {
         />
       </PageHero>
 
-      <section className="relative bg-[linear-gradient(to_bottom,var(--color-dusk)_120px,var(--color-mist)_120px)] px-6 pb-32">
+      <section className="relative px-6 pb-32">
         <div className="mx-auto -mt-[120px] grid max-w-5xl gap-8">
           {posts.map((post: any) => (
             <Link

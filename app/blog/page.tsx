@@ -28,7 +28,7 @@ export default async function BlogPage() {
 
       {/* FEATURED POST */}
       {featuredPost && (
-        <section className="bg-[linear-gradient(to_bottom,var(--color-dusk)_120px,var(--color-mist)_120px)] px-6">
+        <section className="px-6">
           <Link
             href={`/blog/${featuredPost.slug}`}
             className="relative mx-auto -mt-[120px] grid max-w-[1040px] overflow-hidden rounded-[28px] bg-card shadow-[0_30px_80px_rgb(46_40_64/0.3)] transition duration-300 hover:-translate-y-1 md:grid-cols-2"

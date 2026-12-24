@@ -47,7 +47,7 @@ export default async function PostPage({ params }: PageProps) {
       </PageHero>
 
       {/* ARTICLE */}
-      <article className="relative bg-[linear-gradient(to_bottom,var(--color-dusk)_120px,var(--color-mist)_120px)] px-6">
+      <article className="relative px-6">
         <div className="mx-auto -mt-[120px] max-w-3xl">
           <ContentBlocks blocks={blocks} fallbackAlt={post.title} />
 
