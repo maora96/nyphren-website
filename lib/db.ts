@@ -41,7 +41,9 @@ let client: ReturnType<typeof neon> | null = null;
 
 export function sql() {
   if (!client) {
-    const url = process.env.DATABASE_URL;
+    // Vercel names it STORAGE_DATABASE_URL in production and preview.
+    const url =
+      process.env.DATABASE_URL ?? process.env.STORAGE_DATABASE_URL;
     if (!url) throw new Error("Missing DATABASE_URL");
     client = neon(url);
   }
