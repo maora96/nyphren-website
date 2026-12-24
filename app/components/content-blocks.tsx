@@ -11,7 +11,8 @@ export type ContentBlock = {
 
 type Group =
   | { kind: "single"; block: ContentBlock }
-  | { kind: "ul" | "ol"; items: ContentBlock[] };
+  | { kind: "ul"; items: ContentBlock[] }
+  | { kind: "ol"; items: ContentBlock[] };
 
 /** Consecutive list items become one <ul> or <ol>. */
 function groupBlocks(blocks: ContentBlock[]): Group[] {
@@ -69,7 +70,7 @@ export default function ContentBlocks({
 
       <div className="content-blocks relative text-[18px] leading-[1.85] text-body">
         {groups.map((group, i) => {
-          if (group.kind === "ul" || group.kind === "ol") {
+          if (group.kind !== "single") {
             const ListTag = group.kind;
             return (
               <ListTag
