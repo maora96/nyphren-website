@@ -48,7 +48,7 @@ export default async function PostPage({ params }: PageProps) {
 
       {/* ARTICLE */}
       <article className="relative px-6">
-        <div className="mx-auto -mt-[120px] max-w-3xl">
+        <div className="mx-auto -mt-[120px] max-w-4xl">
           <ContentBlocks blocks={blocks} fallbackAlt={post.title} />
 
           {post.tags.length > 0 ? (

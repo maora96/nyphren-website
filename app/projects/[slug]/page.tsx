@@ -74,7 +74,7 @@ export default async function ProjectPage({ params }: PageProps) {
 
       {/* CONTENT */}
       <section className="px-6 pb-32 pt-[72px]">
-        <div className="mx-auto max-w-3xl">
+        <div className="mx-auto max-w-4xl">
           <ContentBlocks blocks={blocks} fallbackAlt={project.title} />
         </div>
       </section>
