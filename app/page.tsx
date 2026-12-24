@@ -6,8 +6,11 @@ import {
   calculateReadingTimeFromBlocks,
 } from "@/lib/blog";
 import { getAllPublishedProjects } from "@/lib/projects";
-import Nav from "./components/navbar";
 import NewsletterForm from "./components/newsletter";
+import PageHero from "./components/page-hero";
+import Fireflies from "./components/fireflies";
+import TreeLine from "./components/tree-line";
+import Footer from "./components/footer";
 export const revalidate = 60;
 
 export default async function Home() {
@@ -33,71 +36,57 @@ export default async function Home() {
     .filter((project) => project.id !== featuredProject?.id)
     .slice(0, 2);
 
+  const [firstPost, ...otherPosts] = latestPosts;
+
   return (
-    <main className="relative text-white [font-family:var(--font-inter)]">
-      {/* GLOBAL BACKGROUND */}
-      <div className="fixed inset-0 -z-10">
-        <img
-          src="/bg-forest2.avif"
-          className="w-full h-full object-cover blur-[1px] "
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#30253E]/55 via-[#30253E]/95 to-[#30253E]/100" />
-      </div>
-
-      {/* NAVBAR */}
-
-      <Nav />
-
+    <main className="relative bg-dusk font-sans text-white">
       {/* HERO */}
-      <section className="text-center py-32 px-6">
-        <div className="relative z-10 max-w-3xl mx-auto">
-          <h1 className="text-4xl md:text-6xl [font-family:var(--font-playfair),serif] mb-6 leading-tight tracking-tight">
-            fantasy writer, artist & developer
+      <PageHero>
+        <section className="px-6 pb-48 pt-32 text-center md:pb-52 md:pt-44">
+          <h1 className="mx-auto mb-7 max-w-4xl font-serif text-5xl leading-[1.05] tracking-[-0.025em] [text-shadow:0_4px_40px_rgb(0_0_0/0.45)] md:text-7xl lg:text-[92px]">
+            fantasy writer, artist <em className="text-butter">&amp;</em>{" "}
+            developer
           </h1>
-          <p className="text-lg text-gray-300 mb-10">but mostly just tired</p>
+          <p className="mb-12 font-serif text-[22px] italic text-white/80">
+            but mostly just tired
+          </p>
           <Link
             href="/blog"
-            className="inline-block bg-gradient-to-r from-[#C3D88C] to-[#94C7B4] text-black px-8 py-3 rounded-full font-medium shadow-[0_10px_30px_rgba(0,0,0,0.3)] hover:scale-105 transition"
+            className="inline-block rounded-full bg-gradient-to-r from-butter to-lavender px-10 py-4 font-medium text-dusk shadow-[0_0_0_6px_rgb(231_227_166/0.12),0_0_40px_rgb(231_227_166/0.35)] transition hover:scale-105"
           >
             Read my writing
           </Link>
-        </div>
-      </section>
+        </section>
+      </PageHero>
 
       {/* FEATURED PROJECT */}
-      <section className="py-24 px-6">
-        <div className="max-w-5xl mx-auto">
-          <div className="relative rounded-2xl overflow-hidden">
-            {/* BACKGROUND */}
-            <div className="absolute inset-0">
-              <img
-                src="/bg-texture.avif"
-                className="w-full h-full object-cover"
-              />
-              <div className="absolute inset-0 bg-[#638872]/70" />
-            </div>
-
-            {/* CARD */}
-            <div className="relative z-10 p-6 md:p-10">
-              <div className="bg-[#f3efe7]/80 backdrop-blur rounded-xl shadow-[0_10px_30px_rgba(0,0,0,0.2)] p-8 grid md:grid-cols-2 gap-10 items-center">
+      {featuredProject && (
+        <section className="relative -mt-20 px-6 pb-28">
+          <div className="relative mx-auto max-w-[1040px] overflow-hidden rounded-[28px] bg-[url(/bg-texture.avif)] bg-cover bg-center shadow-[0_30px_80px_rgb(0_0_0/0.45)]">
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-[linear-gradient(135deg,rgb(102_84_143/0.55),rgb(46_40_64/0.6))]"
+            />
+            <div className="relative p-5 md:p-12">
+              <div className="grid items-center gap-10 rounded-[20px] border border-white/50 bg-mist/85 p-8 backdrop-blur-md md:grid-cols-[1fr_auto] md:gap-12 md:p-11">
                 <div>
-                  <p className="uppercase text-sm mb-3 text-gray-600 tracking-wider">
+                  <p className="mb-3.5 text-[13px] uppercase tracking-[0.2em] text-violet">
                     Featured Project
                   </p>
 
-                  <h2 className="text-3xl [font-family:var(--font-playfair),serif] mb-4 text-[#30253E]">
+                  <h2 className="mb-4 font-serif text-4xl leading-[1.05] text-dusk md:text-[44px]">
                     {featuredProject.title}
                   </h2>
 
-                  <p className="mb-4 text-gray-700">
+                  <p className="mb-5 font-serif text-xl italic leading-normal text-body">
                     {featuredProject.description}
                   </p>
 
-                  <div className="flex gap-3 text-sm mb-6 text-gray-600">
+                  <div className="mb-7 flex flex-wrap gap-2 text-[13px]">
                     {featuredProject.tags.map((tag) => (
                       <span
                         key={tag}
-                        className="bg-[#d9ddd2] text-[#4c5147] px-3 py-1 rounded-full"
+                        className="rounded-full bg-tag px-3 py-1 text-tag-ink"
                       >
                         {tag}
                       </span>
@@ -106,178 +95,199 @@ export default async function Home() {
 
                   <Link
                     href={`/projects/${featuredProject.slug}`}
-                    className="inline-block bg-gradient-to-r from-[#638872] to-[#80B9B1] text-white px-6 py-2 rounded-full shadow hover:scale-105 transition"
+                    className="inline-block rounded-full bg-dusk px-7 py-3 text-butter transition hover:scale-105"
                   >
                     More
                   </Link>
                 </div>
 
-                <div className="flex justify-center">
-                  <div className="relative w-52 h-52 rounded-full overflow-hidden border-[6px] border-[#30253E] shadow-lg">
-                    <Image
-                      src={featuredProject.coverUrl || ""}
-                      alt={featuredProject.title}
-                      fill
-                      className="object-cover"
-                      unoptimized
-                    />
+                {featuredProject.coverUrl ? (
+                  <div className="mx-auto rounded-full bg-dusk p-2.5 shadow-[0_0_0_2px_rgb(231_227_166/0.7),0_0_50px_rgb(231_227_166/0.45)]">
+                    <div className="relative h-56 w-56 overflow-hidden rounded-full md:h-[260px] md:w-[260px]">
+                      <Image
+                        src={featuredProject.coverUrl}
+                        alt={featuredProject.title}
+                        fill
+                        className="object-cover object-[center_20%]"
+                        unoptimized
+                      />
+                    </div>
                   </div>
-                </div>
+                ) : null}
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
+
+      <TreeLine fill="var(--color-mist)" />
 
       {/* ABOUT */}
-      <section className="py-24 px-6 bg-[#f3efe7] text-black">
-        <div className="max-w-6xl mx-auto">
-          <div className="grid gap-12 md:grid-cols-[1.1fr_0.9fr] items-center">
-            <div>
-              <p className="mb-3 text-sm uppercase tracking-[0.2em] text-[#638872] [font-family:var(--font-inter)]">
-                About Me
-              </p>
+      <section className="bg-mist px-6 pb-28 pt-16 text-dusk">
+        <div className="mx-auto grid max-w-6xl items-center gap-14 md:grid-cols-[1.1fr_0.9fr]">
+          <div>
+            <p className="mb-3 text-[13px] uppercase tracking-[0.2em] text-violet">
+              About Me
+            </p>
 
-              <h2 className="mb-6 text-4xl leading-tight text-[#30253E] md:text-5xl [font-family:var(--font-playfair),serif]">
-                nemo aka nyphren aka ren
-              </h2>
+            <h2 className="mb-6 font-serif text-5xl leading-[1.1] md:text-[56px]">
+              nemo <em className="text-violet">aka</em> nyphren{" "}
+              <em className="text-violet">aka</em> ren
+            </h2>
 
-              <p className="mb-5 max-w-2xl text-lg leading-8 text-[#4f4b52] [font-family:var(--font-inter)]">
-                I’m a writer drawn to complex platonic relationships, weird
-                magic and worlds, and forest creatures. I like creating things
-                that sit somewhere between art, code, and writing.
-              </p>
+            <p className="mb-5 max-w-2xl text-[19px] leading-[1.7] text-body">
+              I’m a writer drawn to complex platonic relationships, weird
+              magic and worlds, and forest creatures. I like creating things
+              that sit somewhere between art, code, and writing.
+            </p>
 
-              <p className="mb-8 max-w-2xl text-[15px] leading-7 text-[#6a6468] [font-family:var(--font-inter)]">
-                Sometimes that becomes an little interactive game, sometimes a
-                short story, sometimes a novel I will probably take a decade to
-                write.
-              </p>
+            <p className="mb-8 max-w-2xl text-[15px] leading-[1.8] text-muted">
+              Sometimes that becomes a little interactive game, sometimes a
+              short story, sometimes a novel I will probably take a decade to
+              write.
+            </p>
 
-              <div className="grid gap-4 sm:grid-cols-3">
-                <div className="rounded-2xl border border-black/5 bg-white/50 p-4 shadow-sm">
-                  <p className="mb-1 text-sm uppercase tracking-wide text-[#638872] [font-family:var(--font-inter)]">
-                    Writing
-                  </p>
-                  <p className="text-sm leading-6 text-[#4f4b52] [font-family:var(--font-inter)]">
-                    fantasy, post-apocalyptic settings and complicated
-                    relationships
-                  </p>
-                </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="rounded-[18px] bg-white p-5 shadow-[0_8px_24px_rgb(46_40_64/0.08)]">
+                <p className="mb-1.5 text-[13px] uppercase tracking-[0.1em] text-violet">
+                  Writing
+                </p>
+                <p className="text-[15px] leading-relaxed text-body">
+                  fantasy, post-apocalyptic settings and complicated
+                  relationships
+                </p>
+              </div>
 
-                <div className="rounded-2xl border border-black/5 bg-white/50 p-4 shadow-sm">
-                  <p className="mb-1 text-sm uppercase tracking-wide text-[#638872] [font-family:var(--font-inter)]">
-                    Games
-                  </p>
-                  <p className="text-sm leading-6 text-[#4f4b52] [font-family:var(--font-inter)]">
-                    interactive fiction, small visual novels, sometimes stuff
-                    in-between
-                  </p>
-                </div>
+              <div className="rounded-[18px] bg-white p-5 shadow-[0_8px_24px_rgb(46_40_64/0.08)]">
+                <p className="mb-1.5 text-[13px] uppercase tracking-[0.1em] text-violet">
+                  Games
+                </p>
+                <p className="text-[15px] leading-relaxed text-body">
+                  interactive fiction, small visual novels, sometimes stuff
+                  in-between
+                </p>
               </div>
             </div>
+          </div>
 
-            <div className="relative flex justify-center">
-              <div className="absolute h-72 w-72 rounded-full bg-[#94C7B4]/25 blur-3xl" />
-              <div className="relative rounded-[2rem] border border-black/5 bg-white/40 p-6 shadow-[0_12px_30px_rgba(0,0,0,0.10)] backdrop-blur-sm">
-                <Image
-                  src="/icon-ren.jpg"
-                  alt="About illustration"
-                  width={320}
-                  height={320}
-                  className="object-contain"
-                />
-              </div>
-            </div>
+          <div className="relative flex justify-center">
+            <div
+              aria-hidden="true"
+              className="absolute left-1/2 top-1/2 h-[440px] w-[440px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgb(185_168_224/0.45),transparent_65%)]"
+            />
+            <Image
+              src="/icon-ren.jpg"
+              alt="Pencil sketch of a sleeping figure wrapped in leafy branches"
+              width={360}
+              height={360}
+              className="relative h-auto w-full max-w-[360px] rounded-t-full rounded-b-3xl object-cover mix-blend-multiply shadow-[0_20px_50px_rgb(46_40_64/0.18)]"
+            />
           </div>
         </div>
       </section>
 
       {/* BLOG PREVIEW */}
-      <section className="py-24 px-6 bg-[#f7f4ee] text-black">
-        <div className="max-w-6xl mx-auto">
-          <div className="flex items-center justify-between mb-12">
-            <h2 className="text-3xl md:text-4xl [font-family:var(--font-playfair),serif] text-[#30253E]">
+      <section className="bg-mist px-6 pb-4 text-dusk">
+        <div className="mx-auto max-w-6xl">
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+            <h2 className="font-serif text-4xl md:text-[44px]">
               Latest Writings
             </h2>
 
             <Link
               href="/blog"
-              className="inline-flex items-center rounded-full bg-[#8c9b7b] px-5 py-2.5 text-sm text-white shadow-sm transition hover:opacity-90"
+              className="rounded-full bg-violet px-5 py-3 text-sm text-white transition hover:opacity-90"
             >
               View all posts
             </Link>
           </div>
 
-          <div className="grid gap-6 md:grid-cols-3">
-            {latestPosts.length > 0
-              ? latestPosts.map((post) => (
-                  <Link
-                    key={post.title}
-                    href={`/blog/${post.slug}`}
-                    className="group relative overflow-hidden rounded-2xl border border-black/5 bg-[#f3efe7]/85 p-6 shadow-[0_8px_24px_rgba(0,0,0,0.10)] backdrop-blur-sm transition duration-300 hover:-translate-y-1 hover:shadow-[0_14px_30px_rgba(0,0,0,0.14)]"
-                  >
-                    {/* TEXTURA */}
-                    <div className="pointer-events-none absolute inset-0 opacity-25 mix-blend-multiply">
-                      <img
-                        src="/bg-paper-texture.avif"
-                        alt=""
-                        className="h-full w-full object-cover"
-                      />
-                    </div>
+          {firstPost ? (
+            <div className="grid gap-6">
+              <Link
+                href={`/blog/${firstPost.slug}`}
+                className="relative flex flex-wrap items-end gap-x-12 gap-y-6 overflow-hidden rounded-3xl border border-dusk/5 bg-card p-8 shadow-[0_16px_40px_rgb(46_40_64/0.1)] transition duration-300 hover:-translate-y-1 md:p-12"
+              >
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-[url(/bg-paper-texture.avif)] bg-cover opacity-10 mix-blend-multiply"
+                />
+                <div className="relative min-w-0 flex-[999_1_420px]">
+                  <h3 className="mb-3 font-serif text-5xl leading-none md:text-[64px]">
+                    {firstPost.title}
+                  </h3>
+                  <p className="text-lg leading-relaxed text-body">
+                    {firstPost.excerpt}
+                  </p>
+                </div>
+                <PostMeta
+                  tags={firstPost.tags}
+                  date={firstPost.publishDate}
+                  readTime={firstPost.readTime}
+                  className="relative flex-[1_1_200px] md:justify-end"
+                />
+              </Link>
 
-                    {/* OVERLAY DE COR */}
-                    <div className="pointer-events-none absolute inset-0 bg-[#94C7B4]/16" />
-
-                    {/* GRADIENT DE PROFUNDIDADE */}
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/10 via-transparent to-[#30253E]/10" />
-
-                    {/* CONTEÚDO */}
-                    <div className="relative z-10">
-                      <h3 className="mb-3 text-[2rem] leading-[1.05] [font-family:var(--font-playfair),serif] text-[#30253E] md:text-[2.1rem]">
+              {otherPosts.length > 0 ? (
+                <div className="grid gap-6 md:grid-cols-2">
+                  {otherPosts.map((post) => (
+                    <Link
+                      key={post.id}
+                      href={`/blog/${post.slug}`}
+                      className="flex flex-col gap-3 rounded-3xl border border-dusk/5 bg-card p-8 shadow-[0_14px_36px_rgb(46_40_64/0.08)] transition duration-300 hover:-translate-y-1"
+                    >
+                      <h3 className="font-serif text-[34px] leading-tight">
                         {post.title}
                       </h3>
-
-                      <p className="mb-5 text-[15px] leading-7 text-[#4f4b52]">
+                      <p className="text-base leading-[1.7] text-body">
                         {post.excerpt}
                       </p>
-
-                      <div className="mb-4 flex flex-wrap items-center gap-2 text-xs">
-                        {post.tags.map((tag) => (
-                          <span
-                            key={tag}
-                            className="rounded-full bg-[#d9ddd2]/90 px-3 py-1 text-[#4c5147]"
-                          >
-                            {tag}
-                          </span>
-                        ))}
-                        <span className="text-[#7a7578]">
-                          | {post.publishDate}
-                        </span>
-                      </div>
-
-                      <p className="text-sm text-[#7a7578]">{post.readTime}</p>
-                    </div>
-                  </Link>
-                ))
-              : "No posts yet, stay tuned!"}
-          </div>
+                      <PostMeta
+                        tags={post.tags}
+                        date={post.publishDate}
+                        readTime={post.readTime}
+                        className="mt-2"
+                      />
+                    </Link>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+          ) : (
+            <p className="font-serif text-2xl italic text-body">
+              No posts yet, stay tuned!
+            </p>
+          )}
         </div>
       </section>
 
       <NewsletterForm />
 
+      <TreeLine
+        fill="var(--color-dusk-light)"
+        variant="b"
+        className="bg-mist"
+      />
+
       {/* PROJECTS */}
-      <section className="py-28 px-6 bg-gradient-to-b from-[#5f7b73] to-[#30253E] text-white">
-        <div className="max-w-6xl mx-auto">
-          <div className="mb-14 text-center">
-            <p className="mb-3 text-sm uppercase tracking-[0.2em] text-[#C3D88C] [font-family:var(--font-inter)]">
+      <section className="relative overflow-hidden bg-[linear-gradient(to_bottom,var(--color-dusk-light),var(--color-dusk-mid)_55%,var(--color-dusk))] px-6 pb-32 pt-24">
+        <Fireflies
+          positions={[
+            { top: "12%", left: "8%" },
+            { top: "24%", left: "90%", delay: "-2s" },
+            { top: "70%", left: "4%", delay: "-4s" },
+          ]}
+        />
+        <div className="relative mx-auto max-w-6xl">
+          <div className="mb-16 text-center">
+            <p className="mb-3 text-[13px] uppercase tracking-[0.2em] text-butter">
               Projects
             </p>
-            <h2 className="mb-4 text-4xl md:text-5xl [font-family:var(--font-playfair),serif]">
-              Short stories, interactive fiction, novels in progress
+            <h2 className="mx-auto mb-4 max-w-3xl font-serif text-4xl leading-[1.1] md:text-[56px]">
+              Short stories, interactive fiction,{" "}
+              <em>novels in progress</em>
             </h2>
-            <p className="mx-auto max-w-2xl text-[15px] leading-7 text-white/75 [font-family:var(--font-inter)]">
+            <p className="font-serif text-[19px] italic text-white/80">
               And sometimes some DND musings too
             </p>
           </div>
@@ -285,64 +295,47 @@ export default async function Home() {
           {featuredProject && (
             <div className="grid gap-6 lg:grid-cols-[1.4fr_0.9fr]">
               {/* FEATURED PROJECT CARD */}
-              <article className="group relative overflow-hidden rounded-[2rem] border border-white/10 bg-white/8 p-8 shadow-[0_20px_50px_rgba(0,0,0,0.20)] backdrop-blur-sm">
-                <div className="absolute inset-0 opacity-10 mix-blend-screen pointer-events-none">
-                  <img
-                    src="/bg-paper-texture.avif"
-                    alt=""
-                    className="h-full w-full object-cover"
-                  />
-                </div>
+              <article className="grid items-center gap-9 rounded-[32px] border border-butter/30 bg-white/[0.07] p-8 shadow-[0_20px_60px_rgb(0_0_0/0.3),inset_0_0_60px_rgb(231_227_166/0.06)] backdrop-blur-md md:grid-cols-[1fr_auto] md:p-10">
+                <div>
+                  <p className="mb-3 text-xs uppercase tracking-[0.2em] text-butter">
+                    Featured Project
+                  </p>
 
-                <div className="relative z-10 grid gap-8 items-center md:grid-cols-[1.1fr_0.9fr]">
-                  <div>
-                    <p className="mb-3 text-xs uppercase tracking-[0.2em] text-[#C3D88C]">
-                      Featured Project
-                    </p>
+                  <h3 className="mb-4 font-serif text-4xl leading-[1.05] md:text-[40px]">
+                    {featuredProject.title}
+                  </h3>
 
-                    <h3 className="mb-4 text-4xl [font-family:var(--font-playfair),serif]">
-                      {featuredProject.title}
-                    </h3>
+                  <p className="mb-5 text-[15px] leading-[1.8] text-white/80">
+                    {featuredProject.description}
+                  </p>
 
-                    <p className="mb-5 max-w-xl text-[15px] leading-7 text-white/80 [font-family:var(--font-inter)]">
-                      {featuredProject.description}
-                    </p>
-
-                    <div className="mb-6 flex flex-wrap gap-2 text-xs">
-                      {featuredProject.tags.map((tag) => (
-                        <span
-                          key={tag}
-                          className="rounded-full bg-white/10 px-3 py-1 text-white/80"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-
-                    <div className="flex gap-3">
-                      <Link
-                        href={`/projects/${featuredProject.slug}`}
-                        className="rounded-full bg-[#C3D88C] px-5 py-2.5 text-sm text-[#30253E] transition hover:opacity-90"
+                  <div className="mb-7 flex flex-wrap gap-2 text-xs">
+                    {featuredProject.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="rounded-full bg-white/[0.12] px-3 py-1 text-white/85"
                       >
-                        Explore project
-                      </Link>
-                    </div>
+                        {tag}
+                      </span>
+                    ))}
                   </div>
 
-                  <div className="flex justify-center">
-                    <div className="rounded-[1.5rem] border border-white/10 bg-white/5 p-4 shadow-lg">
-                      {featuredProject.coverUrl ? (
-                        <img
-                          src={featuredProject.coverUrl}
-                          alt={featuredProject.title}
-                          className="h-[260px] w-[260px] rounded-[1rem] object-cover"
-                        />
-                      ) : (
-                        <div className="h-[260px] w-[260px] rounded-[1rem] bg-gradient-to-br from-[#94C7B4]/40 via-[#f3efe7] to-[#30253E]/10" />
-                      )}
-                    </div>
-                  </div>
+                  <Link
+                    href={`/projects/${featuredProject.slug}`}
+                    className="inline-block rounded-full bg-butter px-6 py-3 text-sm text-dusk shadow-[0_0_24px_rgb(231_227_166/0.35)] transition hover:opacity-90"
+                  >
+                    Explore project
+                  </Link>
                 </div>
+
+                {featuredProject.coverUrl ? (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    src={featuredProject.coverUrl}
+                    alt={featuredProject.title}
+                    className="mx-auto h-[282px] w-[250px] rounded-[20px] object-cover shadow-[0_0_0_1px_rgb(231_227_166/0.4),0_20px_50px_rgb(0_0_0/0.4)]"
+                  />
+                ) : null}
               </article>
 
               {/* SIDE PROJECTS */}
@@ -350,23 +343,23 @@ export default async function Home() {
                 {sideProjects.map((project) => (
                   <article
                     key={project.id}
-                    className="group rounded-[1.75rem] border border-white/10 bg-white/8 p-6 shadow-[0_10px_30px_rgba(0,0,0,0.16)] backdrop-blur-sm"
+                    className="group rounded-[28px] border border-white/[0.12] bg-white/[0.06] p-7 backdrop-blur-md"
                   >
-                    <p className="mb-2 text-xs uppercase tracking-[0.18em] text-[#C3D88C]">
+                    <p className="mb-2 text-xs uppercase tracking-[0.18em] text-butter">
                       {project.status ?? "Project"}
                     </p>
 
-                    <h3 className="mb-3 text-2xl [font-family:var(--font-playfair),serif]">
+                    <h3 className="mb-3 font-serif text-[28px]">
                       {project.title}
                     </h3>
 
-                    <p className="mb-4 text-sm leading-7 text-white/75 [font-family:var(--font-inter)]">
+                    <p className="mb-4 text-sm leading-[1.8] text-white/75">
                       {project.description}
                     </p>
 
                     <Link
                       href={`/projects/${project.slug}`}
-                      className="text-sm text-[#C3D88C] transition group-hover:translate-x-1 hover:opacity-80"
+                      className="inline-block text-sm text-butter transition group-hover:translate-x-1 hover:opacity-80"
                     >
                       Explore →
                     </Link>
@@ -378,10 +371,34 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* FOOTER */}
-      <footer className="border-t border-white/10 py-10 text-center text-sm text-gray-400 bg-[#30253E]">
-        <p>© {new Date().getFullYear()} nyphren</p>
-      </footer>
+      <Footer />
     </main>
+  );
+}
+
+function PostMeta({
+  tags,
+  date,
+  readTime,
+  className = "",
+}: {
+  tags: string[];
+  date: string | null;
+  readTime: string;
+  className?: string;
+}) {
+  return (
+    <div
+      className={`flex flex-wrap items-center gap-2.5 text-[13px] text-muted ${className}`}
+    >
+      {tags.map((tag) => (
+        <span key={tag} className="rounded-full bg-tag px-3 py-1 text-tag-ink">
+          {tag}
+        </span>
+      ))}
+      {date ? <span>{date}</span> : null}
+      {date ? <span aria-hidden="true">·</span> : null}
+      <span>{readTime}</span>
+    </div>
   );
 }

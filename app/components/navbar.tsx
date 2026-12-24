@@ -12,20 +12,20 @@ export default function Nav() {
 
   const linkClass = (path: string) =>
     isActive(path)
-      ? "text-[#C3D88C]"
-      : "text-white/75 hover:text-white transition";
+      ? "text-butter"
+      : "text-white/80 hover:text-white transition";
 
   return (
-    <nav className="sticky top-0 z-50 border-b border-white/10 bg-[#30253E]/55 backdrop-blur-md [font-family:var(--font-inter)]">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-8 py-5">
+    <nav className="sticky top-0 z-50 border-b border-white/10 bg-dusk/60 font-sans backdrop-blur-md md:h-[72px]">
+      <div className="mx-auto flex h-full max-w-6xl flex-wrap items-center justify-between gap-x-8 gap-y-2 px-8 py-4">
         <Link
           href="/"
-          className="text-2xl tracking-wide text-[#C3D88C] [font-family:var(--font-playfair),serif]"
+          className="font-serif text-[26px] text-butter [text-shadow:0_0_18px_rgb(231_227_166/0.45)]"
         >
           nyphren
         </Link>
 
-        <div className="flex gap-8 text-sm">
+        <div className="flex flex-wrap gap-x-8 gap-y-1 text-sm">
           <Link href="/blog" className={linkClass("/blog")}>
             blog
           </Link>

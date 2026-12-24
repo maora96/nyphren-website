@@ -1,26 +1,79 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Lavender & butter palette */
+@theme {
+  --color-dusk: #2e2840; /* deep lavender night: page base, headings on light */
+  --color-dusk-mid: #3b3452;
+  --color-dusk-light: #5d5480;
+  --color-butter: #e7e3a6; /* glow accent */
+  --color-lavender: #b9a8e0; /* second accent */
+  --color-violet: #66548f; /* labels and links on light backgrounds */
+  --color-mist: #f2eff5; /* light sections */
+  --color-card: #fbfafc; /* cards on light sections */
+  --color-body: #4d4859; /* body text on light */
+  --color-muted: #625d6e;
+  --color-tag: #e2dcee;
+  --color-tag-ink: #4a4060;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-serif: var(--font-playfair), Georgia, serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-dusk);
+  color: #fff;
+}
+
+/* Fireflies */
+.firefly {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 9999px;
+  background: #f7f5d6;
+  box-shadow: 0 0 12px 4px rgb(231 227 166 / 0.55);
+  pointer-events: none;
+  animation: firefly-drift 7s ease-in-out infinite alternate;
+}
+
+@keyframes firefly-drift {
+  from {
+    transform: translate(0, 0);
+    opacity: 0.3;
+  }
+  to {
+    transform: translate(18px, -26px);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .firefly {
+    animation: none;
+  }
+}
+
+/* List markers for post, project and published work content */
+.content-blocks ul > li {
+  position: relative;
+  padding-left: 1.75rem;
+}
+
+.content-blocks ul > li::before {
+  content: "";
+  position: absolute;
+  left: 0.375rem;
+  top: 0.8em;
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: var(--color-lavender);
+  box-shadow: 0 0 0 3px rgb(185 168 224 / 0.25);
+}
+
+.content-blocks ol > li::marker {
+  font-family: var(--font-playfair), Georgia, serif;
+  color: var(--color-violet);
 }

@@ -2,6 +2,8 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getNewsletterArchivePosts } from "@/lib/blog";
+import PageHero, { HeroText } from "@/app/components/page-hero";
+import Footer from "@/app/components/footer";
 
 export const revalidate = 60;
 
@@ -19,81 +21,55 @@ export default async function NewsletterArchivePage() {
   const posts = await getNewsletterArchivePosts();
 
   return (
-    <main className="min-h-screen bg-[#f7f4ee] text-black [font-family:var(--font-inter)]">
-      <section className="relative overflow-hidden bg-[#30253E] px-6 py-20 text-white">
-        <div className="absolute inset-0 -z-10 bg-[#30253E]" />
-        <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_top,#63887255_0%,transparent_38%)]" />
+    <main className="min-h-screen bg-mist font-sans text-dusk">
+      <PageHero>
+        <HeroText
+          eyebrow="Subscriber archive"
+          title="newsletter exclusives"
+          subtitle="Writing that lives outside the public blog."
+        />
+      </PageHero>
 
-        <div className="mx-auto max-w-5xl">
-          <Link
-            href="/"
-            className="mb-10 inline-block text-2xl tracking-wide text-[#C3D88C] [font-family:var(--font-playfair),serif]"
-          >
-            nyphren
-          </Link>
-
-          <p className="mb-4 text-sm uppercase tracking-[0.24em] text-[#94C7B4]">
-            Subscriber archive
-          </p>
-
-          <h1 className="mb-6 text-5xl leading-[1.02] text-[#f7f4ee] md:text-7xl [font-family:var(--font-playfair),serif]">
-            newsletter exclusives
-          </h1>
-
-          <p className="max-w-2xl text-[16px] leading-8 text-white/75">
-            Writing that lives outside the public blog.
-          </p>
-        </div>
-      </section>
-
-      <section className="-mt-8 px-6 pb-24 md:-mt-10">
-        <div className="mx-auto grid max-w-5xl gap-8">
+      <section className="relative bg-[linear-gradient(to_bottom,var(--color-dusk)_120px,var(--color-mist)_120px)] px-6 pb-32">
+        <div className="mx-auto -mt-[120px] grid max-w-5xl gap-8">
           {posts.map((post: any) => (
             <Link
               key={post.id}
               href={`/archive/${post.slug}`}
-              className="block"
+              className="group relative block overflow-hidden rounded-[28px] bg-card p-8 shadow-[0_30px_80px_rgb(46_40_64/0.25)] transition duration-300 hover:-translate-y-1 md:p-10"
             >
-              <article
-                key={post.id}
-                className="relative overflow-hidden rounded-[2rem] border border-black/5 bg-[#f3efe7] p-8 shadow-[0_10px_28px_rgba(0,0,0,0.08)]"
-              >
-                <div className="pointer-events-none absolute inset-0 opacity-[0.06] mix-blend-multiply">
-                  <img
-                    src="/bg-paper-texture.avif"
-                    alt=""
-                    className="h-full w-full object-cover"
-                  />
-                </div>
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-[url(/bg-paper-texture.avif)] bg-cover opacity-5 mix-blend-multiply"
+              />
+              <article className="relative">
+                <span className="mb-5 inline-block rounded-full bg-tag px-3.5 py-1 text-[13px] text-tag-ink">
+                  Newsletter exclusive
+                </span>
 
-                <div className="relative z-10">
-                  <div className="mb-4">
-                    <span className="inline-block rounded-full bg-[#638872] px-3 py-1 text-xs text-white">
-                      Newsletter exclusive
-                    </span>
-                  </div>
+                <h2 className="mb-3 font-serif text-3xl leading-tight text-dusk md:text-4xl">
+                  {post.title}
+                </h2>
 
-                  <h2 className="mb-4 text-4xl text-[#30253E] [font-family:var(--font-playfair),serif]">
-                    {post.title}
-                  </h2>
+                {post.publishDate ? (
+                  <p className="mb-4 text-sm text-muted">{post.publishDate}</p>
+                ) : null}
 
-                  <p className="mb-4 text-sm text-[#7a7578]">
-                    {post.publishDate}
-                  </p>
+                <p className="text-[16px] leading-8 text-body">{post.excerpt}</p>
 
-                  <p className="text-[16px] leading-8 text-[#4f4b52]">
-                    {post.excerpt}
-                  </p>
-
-                  <p className="mt-6 text-sm font-medium text-[#638872]">
-                    Read full post →
-                  </p>
-                </div>
+                <p className="mt-6 text-sm font-medium text-violet">
+                  Read full post{" "}
+                  <span className="inline-block transition group-hover:translate-x-1">
+                    →
+                  </span>
+                </p>
               </article>
             </Link>
           ))}
         </div>
       </section>
+
+      <Footer />
     </main>
   );
 }

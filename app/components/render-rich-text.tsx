@@ -25,7 +25,7 @@ export function renderRichText(spans: RichTextSpan[]) {
           href={span.href}
           target="_blank"
           rel="noreferrer"
-          className="text-[#638872] underline underline-offset-4 hover:opacity-80"
+          className="text-violet underline decoration-violet/40 underline-offset-4 hover:decoration-violet"
         >
           {content}
         </a>
