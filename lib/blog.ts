@@ -1,4 +1,19 @@
-import { notion, NOTION_BLOG_DATA_SOURCE_ID } from "./notion";
+import {
+  escapeHtml,
+  spansToHtml,
+  toSiteBlocks,
+  type SiteBlock,
+} from "./blocks";
+import {
+  getBody,
+  getPublishedBySlug,
+  listNewsletterQueue,
+  listPublished,
+  markNewsletterSent as markSent,
+  type Entry,
+} from "./db";
+
+export type { RichTextSpan } from "./blocks";
 
 export type BlogPostMeta = {
   id: string;
@@ -12,9 +27,58 @@ export type BlogPostMeta = {
   coverUrl: string | null;
   showOnBlog: boolean;
 };
-type RichTextItem = {
-  plain_text?: string;
-};
+
+export type BlogBlock = SiteBlock;
+
+function toPostMeta(entry: Entry): BlogPostMeta {
+  return {
+    id: entry.id,
+    title: entry.title,
+    slug: entry.slug,
+    excerpt: entry.summary,
+    published: entry.published,
+    publishDate: entry.publishDate,
+    tags: entry.tags,
+    featured: entry.featured,
+    coverUrl: entry.coverUrl,
+    showOnBlog: entry.showOnBlog,
+  };
+}
+
+async function publishedPosts(): Promise<BlogPostMeta[]> {
+  return (await listPublished("post"))
+    .map(toPostMeta)
+    .filter((post) => post.slug && post.title);
+}
+
+/** Posts shown on the blog (newsletter exclusives left out). */
+export async function getAllPublishedPosts(): Promise<BlogPostMeta[]> {
+  return (await publishedPosts()).filter((post) => post.showOnBlog);
+}
+
+/** Newsletter exclusives, for the subscriber archive. */
+export async function getNewsletterArchivePosts(): Promise<BlogPostMeta[]> {
+  const entries = await listPublished("post");
+  return entries
+    .filter((e) => e.sendToNewsletter && !e.showOnBlog)
+    .map(toPostMeta)
+    .filter((post) => post.slug && post.title);
+}
+
+export async function getPostBySlug(
+  slug: string,
+): Promise<BlogPostMeta | null> {
+  const entry = await getPublishedBySlug("post", slug);
+  return entry ? toPostMeta(entry) : null;
+}
+
+export async function getPageBlocks(postId: string): Promise<BlogBlock[]> {
+  return toSiteBlocks(await getBody(postId));
+}
+
+/* ------------------------------------------------------------------ */
+/* Newsletter                                                           */
+/* ------------------------------------------------------------------ */
 
 export async function getNewsletterPosts({
   limit,
@@ -23,34 +87,8 @@ export async function getNewsletterPosts({
   limit: number;
   includeNewsletterOnly: boolean;
 }): Promise<BlogPostMeta[]> {
-  const response = await notion.dataSources.query({
-    data_source_id: NOTION_BLOG_DATA_SOURCE_ID,
-    filter: {
-      and: [
-        {
-          property: "published",
-          checkbox: { equals: true },
-        },
-        {
-          property: "send_to_newsletter",
-          checkbox: { equals: true },
-        },
-        {
-          property: "newsletter_sent",
-          checkbox: { equals: false },
-        },
-      ],
-    },
-    sorts: [
-      {
-        property: "publish_date",
-        direction: "descending",
-      },
-    ],
-  });
-
-  let posts = response.results
-    .map(mapPageToPostMeta)
+  let posts = (await listNewsletterQueue())
+    .map(toPostMeta)
     .filter((post) => post.slug && post.title);
 
   if (!includeNewsletterOnly) {
@@ -61,308 +99,73 @@ export async function getNewsletterPosts({
 }
 
 export async function getPendingNewsletterPosts(): Promise<BlogPostMeta[]> {
-  const response = await notion.dataSources.query({
-    data_source_id: NOTION_BLOG_DATA_SOURCE_ID,
-    filter: {
-      and: [
-        {
-          property: "published",
-          checkbox: {
-            equals: true,
-          },
-        },
-        {
-          property: "newsletter_sent",
-          checkbox: {
-            equals: false,
-          },
-        },
-      ],
-    },
-    sorts: [
-      {
-        property: "publish_date",
-        direction: "ascending",
-      },
-    ],
-  });
-
-  return response.results
-    .map(mapPageToPostMeta)
-    .filter((post) => post.slug && post.title);
+  return (await listNewsletterQueue())
+    .map(toPostMeta)
+    .filter((post) => post.slug && post.title)
+    .reverse();
 }
 
-export async function markNewsletterSent(pageId: string) {
-  await notion.pages.update({
-    page_id: pageId,
-    properties: {
-      newsletter_sent: {
-        checkbox: true,
-      },
-    },
-  });
+export async function markNewsletterSent(postId: string) {
+  await markSent(postId);
 }
 
-function getCoverUrl(page: any): string | null {
-  const cover = page.cover;
-  if (!cover) return null;
+/** A post's content as email-safe HTML. */
+export function renderBlocksToHtml(blocks: SiteBlock[]): string {
+  const p = "margin: 0 0 16px; color: #4D4859; font-size: 16px; line-height: 1.9;";
+  const li = "margin: 8px 0; color: #4D4859; line-height: 1.8;";
+  let html = "";
+  let openList: "ul" | "ol" | null = null;
 
-  if (cover.type === "external") {
-    return cover.external?.url ?? null;
-  }
-
-  if (cover.type === "file") {
-    return cover.file?.url ?? null;
-  }
-
-  return null;
-}
-
-function richTextToPlainText(value: RichTextItem[] | undefined): string {
-  if (!value || !Array.isArray(value)) return "";
-  return value.map((item) => item.plain_text ?? "").join("");
-}
-
-function mapPageToPostMeta(page: any): BlogPostMeta {
-  return {
-    id: page.id,
-    title: richTextToPlainText(page.properties?.Name?.title),
-    slug: richTextToPlainText(page.properties?.slug?.rich_text),
-    excerpt: richTextToPlainText(page.properties?.excerpt?.rich_text),
-    published: Boolean(page.properties?.published?.checkbox),
-    publishDate: page.properties?.publish_date?.date?.start ?? null,
-    tags: (page.properties?.tags?.multi_select ?? []).map(
-      (tag: { name: string }) => tag.name,
-    ),
-    featured: Boolean(page.properties?.featured?.checkbox),
-    coverUrl: getCoverUrl(page),
-    showOnBlog: Boolean(page.properties?.show_on_blog?.checkbox),
+  const closeList = () => {
+    if (openList) html += `</${openList}>`;
+    openList = null;
   };
-}
 
-export async function getAllPublishedPosts(): Promise<BlogPostMeta[]> {
-  const response = await notion.dataSources.query({
-    data_source_id: NOTION_BLOG_DATA_SOURCE_ID,
-    filter: {
-      and: [
-        {
-          property: "published",
-          checkbox: { equals: true },
-        },
-        {
-          property: "show_on_blog",
-          checkbox: { equals: true },
-        },
-      ],
-    },
-    sorts: [
-      {
-        property: "publish_date",
-        direction: "descending",
-      },
-    ],
-  });
+  for (const block of blocks) {
+    const listTag =
+      block.type === "bulleted_list_item"
+        ? "ul"
+        : block.type === "numbered_list_item"
+          ? "ol"
+          : null;
 
-  return response.results
-    .map(mapPageToPostMeta)
-    .filter((post) => post.slug && post.title);
-}
-
-export async function getPostBySlug(
-  slug: string,
-): Promise<BlogPostMeta | null> {
-  const response = await notion.dataSources.query({
-    data_source_id: NOTION_BLOG_DATA_SOURCE_ID,
-    filter: {
-      and: [
-        {
-          property: "published",
-          checkbox: {
-            equals: true,
-          },
-        },
-        {
-          property: "slug",
-          rich_text: {
-            equals: slug,
-          },
-        },
-      ],
-    },
-    page_size: 1,
-  });
-
-  const page = response.results[0];
-  if (!page) return null;
-
-  return mapPageToPostMeta(page);
-}
-
-export type BlogBlock =
-  | { type: "paragraph"; text: string; richText: RichTextSpan[] }
-  | { type: "heading_1"; text: string; richText: RichTextSpan[] }
-  | { type: "heading_2"; text: string; richText: RichTextSpan[] }
-  | { type: "heading_3"; text: string; richText: RichTextSpan[] }
-  | { type: "bulleted_list_item"; text: string; richText: RichTextSpan[] }
-  | { type: "numbered_list_item"; text: string; richText: RichTextSpan[] }
-  | { type: "quote"; text: string; richText: RichTextSpan[] }
-  | {
-      type: "image";
-      text: string;
-      imageUrl: string | null;
-      caption?: string;
-      richText: RichTextSpan[];
-    }
-  | { type: "unsupported"; text: ""; richText: RichTextSpan[] };
-
-function blockText(block: any): string {
-  const richText = block?.[block.type]?.rich_text ?? [];
-  return richText.map((item: any) => item.plain_text ?? "").join("");
-}
-
-export async function getPageBlocks(pageId: string): Promise<BlogBlock[]> {
-  const response = await notion.blocks.children.list({
-    block_id: pageId,
-    page_size: 100,
-  });
-
-  return response.results.map((block: any) => {
-    const supported = [
-      "paragraph",
-      "heading_1",
-      "heading_2",
-      "heading_3",
-      "bulleted_list_item",
-      "numbered_list_item",
-      "quote",
-      "image",
-    ];
-
-    if (!supported.includes(block.type)) {
-      return { type: "unsupported", text: "" } as BlogBlock;
+    if (listTag !== openList) {
+      closeList();
+      if (listTag) {
+        html += `<${listTag} style="margin: 0 0 16px; padding-left: 22px;">`;
+        openList = listTag;
+      }
     }
 
     if (block.type === "image") {
-      const imageUrl =
-        block.image?.type === "external"
-          ? (block.image.external?.url ?? null)
-          : block.image?.type === "file"
-            ? (block.image.file?.url ?? null)
-            : null;
-
-      const caption =
-        block.image?.caption
-          ?.map((item: any) => item.plain_text ?? "")
-          .join("") ?? "";
-
-      return {
-        type: "image",
-        text: "",
-        imageUrl,
-        caption,
-      } as BlogBlock;
+      if (!block.imageUrl) continue;
+      html += `<div style="margin: 22px 0;"><img src="${escapeHtml(block.imageUrl)}" alt="${escapeHtml(block.caption ?? "")}" style="display:block; width:100%; height:auto; border-radius:16px;" />${
+        block.caption
+          ? `<div style="margin-top:8px; text-align:center; font-size:13px; color:#625D6E;">${escapeHtml(block.caption)}</div>`
+          : ""
+      }</div>`;
+      continue;
     }
 
-    const richText = block?.[block.type]?.rich_text ?? [];
+    if (!block.text) continue;
+    const inner = spansToHtml(block.richText);
 
-    return {
-      type: block.type,
-      text: blockText(block),
-      richText: mapRichText(richText),
-    } as BlogBlock;
-  });
-}
-
-export type RichTextSpan = {
-  text: string;
-  href: string | null;
-  bold: boolean;
-  italic: boolean;
-  underline: boolean;
-  strikethrough: boolean;
-  code: boolean;
-};
-
-function mapRichText(richText: any[] = []): RichTextSpan[] {
-  return richText.map((item) => ({
-    text: item.plain_text ?? "",
-    href: item.href ?? item.text?.link?.url ?? null,
-    bold: Boolean(item.annotations?.bold),
-    italic: Boolean(item.annotations?.italic),
-    underline: Boolean(item.annotations?.underline),
-    strikethrough: Boolean(item.annotations?.strikethrough),
-    code: Boolean(item.annotations?.code),
-  }));
-}
-
-export function renderBlocksToHtml(
-  blocks: Array<{ type: string; text: string }>,
-): string {
-  return blocks
-    .map((block) => {
-      if (!block.text) return "";
-
-      const text = block.text;
-
-      if (block.type === "heading_1") {
-        return `<h1 style="font-family: Georgia, 'Times New Roman', serif; font-size: 34px; line-height: 1.1; color: #30253E; margin: 28px 0 14px;">${text}</h1>`;
-      }
-
-      if (block.type === "heading_2") {
-        return `<h2 style="font-family: Georgia, 'Times New Roman', serif; font-size: 28px; line-height: 1.15; color: #30253E; margin: 24px 0 12px;">${text}</h2>`;
-      }
-
-      if (block.type === "heading_3") {
-        return `<h3 style="font-family: Georgia, 'Times New Roman', serif; font-size: 22px; line-height: 1.2; color: #30253E; margin: 20px 0 10px;">${text}</h3>`;
-      }
-
-      if (block.type === "quote") {
-        return `<blockquote style="margin: 22px 0; padding-left: 16px; border-left: 4px solid #94C7B4; color: #4f4b52; font-style: italic; line-height: 1.8;">${text}</blockquote>`;
-      }
-
-      if (block.type === "bulleted_list_item") {
-        return `<li style="margin: 8px 0; color: #4f4b52; line-height: 1.8;">${text}</li>`;
-      }
-
-      if (block.type === "numbered_list_item") {
-        return `<li style="margin: 8px 0; color: #4f4b52; line-height: 1.8;">${text}</li>`;
-      }
-
-      return `<p style="margin: 0 0 16px; color: #4f4b52; font-size: 16px; line-height: 1.9;">${text}</p>`;
-    })
-    .join("");
-}
-
-export async function getNewsletterArchivePosts(): Promise<BlogPostMeta[]> {
-  const response = await notion.dataSources.query({
-    data_source_id: NOTION_BLOG_DATA_SOURCE_ID,
-    filter: {
-      and: [
-        {
-          property: "published",
-          checkbox: { equals: true },
-        },
-        {
-          property: "send_to_newsletter",
-          checkbox: { equals: true },
-        },
-        {
-          property: "show_on_blog",
-          checkbox: { equals: false },
-        },
-      ],
-    },
-    sorts: [
-      {
-        property: "publish_date",
-        direction: "descending",
-      },
-    ],
-  });
-
-  return response.results
-    .map(mapPageToPostMeta)
-    .filter((post) => post.slug && post.title);
+    if (listTag) {
+      html += `<li style="${li}">${inner}</li>`;
+    } else if (block.type === "heading_1") {
+      html += `<h1 style="font-family: Georgia, 'Times New Roman', serif; font-size: 34px; line-height: 1.1; color: #2E2840; margin: 28px 0 14px;">${inner}</h1>`;
+    } else if (block.type === "heading_2") {
+      html += `<h2 style="font-family: Georgia, 'Times New Roman', serif; font-size: 28px; line-height: 1.15; color: #2E2840; margin: 24px 0 12px;">${inner}</h2>`;
+    } else if (block.type === "heading_3") {
+      html += `<h3 style="font-family: Georgia, 'Times New Roman', serif; font-size: 22px; line-height: 1.2; color: #2E2840; margin: 20px 0 10px;">${inner}</h3>`;
+    } else if (block.type === "quote") {
+      html += `<blockquote style="margin: 22px 0; padding-left: 16px; border-left: 4px solid #B9A8E0; color: #4D4859; font-style: italic; line-height: 1.8;">${inner}</blockquote>`;
+    } else {
+      html += `<p style="${p}">${inner}</p>`;
+    }
+  }
+  closeList();
+  return html;
 }
 
 export function calculateReadingTimeFromBlocks(

@@ -1,4 +1,4 @@
-import type { RichTextSpan } from "@/lib/blog";
+import type { RichTextSpan } from "@/lib/blocks";
 import { renderRichText } from "./render-rich-text";
 
 /** The block shape shared by posts, projects and published works. */

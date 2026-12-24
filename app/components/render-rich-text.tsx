@@ -1,4 +1,4 @@
-import { RichTextSpan } from "@/lib/blog";
+import type { RichTextSpan } from "@/lib/blocks";
 
 export function renderRichText(spans: RichTextSpan[]) {
   return spans.map((span, index) => {

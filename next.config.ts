@@ -4,6 +4,11 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
       {
+        // Images uploaded from the editor (Vercel Blob).
+        protocol: "https",
+        hostname: "*.public.blob.vercel-storage.com",
+      },
+      {
         protocol: "https",
         hostname: "www.notion.so",
       },
